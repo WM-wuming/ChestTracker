@@ -21,12 +21,12 @@ import red.jackf.chesttracker.impl.gui.GuiConstants;
 import red.jackf.chesttracker.impl.util.GuiUtil;
 import red.jackf.chesttracker.impl.util.Strings;
 import red.jackf.whereisit.api.SearchRequest;
-import red.jackf.whereisit.client.api.events.SearchInvoker;
 import red.jackf.whereisit.client.api.events.SearchRequestPopulator;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 public class ItemListWidget extends AbstractWidget {
@@ -35,6 +35,7 @@ public class ItemListWidget extends AbstractWidget {
 
     private final int gridWidth;
     private final int gridHeight;
+    private final Consumer<SearchRequest> onSearch;
     private List<ItemStack> items = Collections.emptyList();
     private int offset = 0;
     private boolean hideTooltip;
@@ -43,10 +44,11 @@ public class ItemListWidget extends AbstractWidget {
     private int pendingTooltipX = 0;
     private int pendingTooltipY = 0;
 
-    public ItemListWidget(int x, int y, int gridWidth, int gridHeight) {
+    public ItemListWidget(int x, int y, int gridWidth, int gridHeight, Consumer<SearchRequest> onSearch) {
         super(x, y, gridWidth * GuiConstants.GRID_SLOT_SIZE, gridHeight * GuiConstants.GRID_SLOT_SIZE, Component.empty());
         this.gridWidth = gridWidth;
         this.gridHeight = gridHeight;
+        this.onSearch = onSearch;
     }
 
     public void setItems(List<ItemStack> items) {
@@ -84,7 +86,7 @@ public class ItemListWidget extends AbstractWidget {
         if (index >= items.size()) return;
         var request = new SearchRequest();
         SearchRequestPopulator.addItemStack(request, items.get(index), Screen.hasShiftDown() ? SearchRequestPopulator.Context.FAVOURITE : SearchRequestPopulator.Context.INVENTORY_PRECISE);
-        SearchInvoker.doSearch(request);
+        onSearch.accept(request);
     }
 
     @Override
