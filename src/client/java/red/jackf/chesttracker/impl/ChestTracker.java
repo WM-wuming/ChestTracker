@@ -24,6 +24,7 @@ import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.Nullable;
 import red.jackf.chesttracker.api.ChestTrackerPlugin;
 import red.jackf.chesttracker.api.gui.ScreenBlacklist;
+import red.jackf.chesttracker.impl.compat.mods.QuickShulkerIntegration;
 import red.jackf.chesttracker.impl.config.ChestTrackerConfig;
 import red.jackf.chesttracker.impl.gui.DeveloperOverlay;
 import red.jackf.chesttracker.impl.gui.invbutton.ButtonPositionMap;
@@ -103,12 +104,24 @@ public class ChestTracker implements ClientModInitializer {
             bank.getMetadata().incrementLoadedTime();
         }));
 
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.player == null || client.level == null) return;
+            var bank = MemoryBankAccessImpl.INSTANCE.getLoadedInternal().orElse(null);
+            if (bank != null && bank.refreshInventory(client.player.getInventory())
+                    && client.screen instanceof ChestTrackerScreen tracker)
+                tracker.onInventoryChanged(bank);
+        });
+
         ScreenEvents.BEFORE_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (client.player != null && (screen instanceof AbstractContainerScreen<?> || screen instanceof ChestTrackerScreen))
+                MemoryBankAccessImpl.INSTANCE.getLoadedInternal().ifPresent(bank -> bank.refreshInventory(client.player.getInventory()));
+
             if (screen instanceof AbstractContainerScreen<?> containerScreen) {
                 ProviderHandler.INSTANCE.getCurrentProvider().ifPresent(provider -> {
                     ScreenOpenContextImpl openContext = ScreenOpenContextImpl.createFor(containerScreen);
 
-                    provider.onScreenOpen(openContext);
+                    if (!QuickShulkerIntegration.onOpen(openContext))
+                        provider.onScreenOpen(openContext);
 
                     ((CTButtonScreenDuck) containerScreen).chesttracker$setContext(openContext);
 
@@ -157,7 +170,9 @@ public class ChestTracker implements ClientModInitializer {
                     ScreenEvents.remove(screen).register(screen1 -> {
                         if (!shouldSkipProviderForNextGuiClose) {
                             ProviderHandler.INSTANCE.getCurrentProvider().ifPresent(provider -> {
-                                provider.onScreenClose(ScreenCloseContextImpl.createFor((AbstractContainerScreen<?>) screen1));
+                                var context = ScreenCloseContextImpl.createFor((AbstractContainerScreen<?>) screen1);
+                                if (!QuickShulkerIntegration.onClose(context))
+                                    provider.onScreenClose(context);
                             });
                             InteractionTrackerImpl.INSTANCE.clear();
                         } else {
@@ -184,6 +199,7 @@ public class ChestTracker implements ClientModInitializer {
 
         // auto add placed blocks with data, such as shulker boxes
         ProviderHandler.INSTANCE.setupEvents();
+        QuickShulkerIntegration.setup();
         InteractionTrackerImpl.setup();
         MemoryIntegrity.setup();
         ImagePixelReader.setup();
