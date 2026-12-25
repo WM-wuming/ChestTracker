@@ -83,7 +83,7 @@ public class JsonBackend extends FileBasedBackend {
 
         try {
             Files.createDirectories(path.getParent());
-            Optional<JsonElement> memoryJson = MemoryBankImpl.DATA_CODEC.encodeStart(ops, memoryBank.getMemories())
+            Optional<JsonElement> memoryJson = MemoryBankImpl.DATA_CODEC.encodeStart(ops, memoryBank.getStoredMemories())
                     .resultOrPartial(Util.prefix("Error encoding memories", LOGGER::error));
             if (memoryJson.isPresent()) {
                 FileUtils.write(path.toFile(), FileUtil.gson().toJson(memoryJson.get()), StandardCharsets.UTF_8);

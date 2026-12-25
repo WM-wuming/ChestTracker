@@ -26,4 +26,6 @@ public interface CommonKeys {
 
     // Share Ender Chest - https://modrinth.com/mod/share-ender-chest
     ResourceLocation SHARE_ENDER_CHEST = ResourceLocation.fromNamespaceAndPath("shareenderchest", "contents");
+
+    ResourceLocation QUICK_SHULKERS = ResourceLocation.fromNamespaceAndPath("quickshulker", "shulker_boxes");
 }

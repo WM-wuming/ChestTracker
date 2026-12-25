@@ -34,7 +34,7 @@ public class NbtBackend extends FileBasedBackend {
         LOGGER.debug("Saving {}", memoryBank.getId());
         memoryBank.getMetadata().updateModified();
         if (!saveMetadata(memoryBank.getId(), memoryBank.getMetadata())) return false;
-        return FileUtil.saveToNbt(memoryBank.getMemories(), MemoryBankImpl.DATA_CODEC, Constants.STORAGE_DIR.resolve(memoryBank.getId() + extension()), registries);
+        return FileUtil.saveToNbt(memoryBank.getStoredMemories(), MemoryBankImpl.DATA_CODEC, Constants.STORAGE_DIR.resolve(memoryBank.getId() + extension()), registries);
     }
 
     @Override

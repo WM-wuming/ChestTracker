@@ -80,7 +80,7 @@ public class MemoryIntegrity {
 
             // populate iteration list
             if (currentEntryList.isEmpty() && level.getGameTime() >= lastEntryCheckCompleteTick + TICKS_BETWEEN_ENTRY_REFILL) {
-                ArrayList<ResourceLocation> keys = new ArrayList<>(memoryBank.getMemoryKeys());
+                ArrayList<ResourceLocation> keys = new ArrayList<>(memoryBank.getStoredMemories().keySet());
 
                 if (keys.isEmpty()) return;
                 if (currentEntryKeyIndex >= keys.size()) currentEntryKeyIndex = 0;
